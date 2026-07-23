@@ -37,9 +37,23 @@ Super Admins can define a host-wide fallback SMTP relay in the **Developer Conso
 
 ---
 
-## 🧵 Thread Allocation & Rate Limits
+---
 
-Outbox queue dispatching is managed by multithreaded task workers:
-*   **Max Concurrent Sending Threads**: Configure thread limits per tenant workspace to allocate connection limits across your mail server.
-*   **Hourly Rate Limiting**: Limit hourly throughput speeds per tenant (e.g., max 500 emails/hour) to comply with external relay rate limits.
-*   **Diagnostics**: View diagnostics logs showing live thread usage counts, hourly outbox throughput charts, and transient failure status messages.
+## 🧵 Thread Allocation & Connection Pooling
+
+Outbox queue dispatching is managed by multithreaded task workers with persistent connection pooling:
+*   **SMTP Connection Pooling**: Workers hold open persistent SMTP connections per recipient domain during batch dispatching, eliminating the overhead of re-establishing TLS handshakes for every email.
+*   **Domain Concurrency Locking**: Max concurrent connections to the same domain are locked to a safe high-end threshold (up to 50 max concurrent domain connections) to prevent domain-level rate limiting or IP blocks.
+*   **Global & Tenant Thread Limits**: Configure max per-tenant sending thread counts and global sending thread pools in the Admin settings.
+*   **Hourly Speed Diagnostics**: Real-time estimated maximum sending capacity (emails/hour) is calculated and displayed for global admins based on active connection pools and thread caps.
+
+---
+
+## 📬 Outbox Queue Controls & Safety
+
+Manage pending and deferred dispatches via the **Outbox Queue Board**:
+*   **Flush Queue**: Instantly updates next retry timestamps to immediate execution for all pending and deferred items in the outbox queue.
+*   **Purge Queue**: Clears queued emails for a tenant. Includes a 2-stage status progression checkbox (**Increment deferred/failed status for recipients**):
+    *   Active subscribers purged with the box checked transition to `Deferred`.
+    *   Already-deferred subscribers transition to `Failed` (matching the 3-day transient failure threshold).
+*   **Outbox Scope Safety**: Purging strictly targets pending, sending, and deferred outbox items. Historical `sent` and `failed` logs and campaign delivery stats are never deleted or affected by purges.

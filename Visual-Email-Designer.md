@@ -37,6 +37,25 @@ Optimize newsletter metrics by testing layout variations:
 
 ---
 
+## 🎨 Layout, Canvas, & Block Control Upgrades
+
+PolyPress provides fine-grained controls for canvas behavior and block styling:
+*   **Auto-Expanding Canvas**: The visual editor canvas dynamically expands downward without height limits or background white card clipping as content grows.
+*   **Sticky Block Palette & Inspector**: The left block options sidebar and right property inspector stay pinned (`position: sticky; top: 0`) as you scroll long templates, featuring independent internal scrollbars on small screens.
+*   **Image Target Link URLs**: Standalone and split-box column image blocks support optional `link_url` properties, wrapping images in `<a href="..." target="_blank">` tags in live previews and dispatched emails.
+*   **Split Box Image Radius**: Customize corner rounding (`border_radius` e.g., `4px`, `12px`, `50%`) for 2-column image layout blocks.
+
+---
+
+## 📍 Click Map Visualizer
+
+Analyze recipient interaction directly over your email layout:
+*   **Visual Overlay**: Toggle the Click Map overlay in campaign analytics to project click percentages over template links.
+*   **Proportional High-Contrast Bubbles**: Click badges dynamically scale from a compact `9px` floor (low ratio links) up to a `26px` bold glowing ceiling for top-clicked links.
+*   **Target Normalization**: Automatically resolves tracking redirects to map clicks directly to target destinations.
+
+---
+
 ## 📧 Manual Test Dispatch
 
 Verify template layouts on desktop and mobile clients before launching campaigns:

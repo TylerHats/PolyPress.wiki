@@ -15,6 +15,15 @@ Upon startup, the FastAPI initialization layer inspects database structures. It 
 
 ---
 
+## 🛡️ Automated Bot & Security Scanner Protection Engine
+
+PolyPress includes an automated bot detection engine (`is_bot_or_proxy`) to protect campaign metrics:
+*   **Signature & Proxy Scanner**: Detects automated security scanners (Proofpoint, Mimecast, Barracuda, Cisco, TrendMicro, Zscaler, Sophos) and cloud prefetchers (Google Image Proxy, Yahoo Proxy, Outlook 365, Apple MPP, curl, python).
+*   **Metrics Protection**: Requests matching bot signatures log `is_bot=True` in `tracking_logs` without incrementing campaign `open_count`, `click_count`, or subscriber open stats.
+*   **Redirect Integrity**: Preserves standard HTTP 302 redirects so legitimate human subscribers clicking via security proxy wrappers reach link destinations without disruption.
+
+---
+
 ## 🏢 Multitenancy & Workspace Scopes
 
 Data in PolyPress is partitioned by tenant workspaces. Administrators can configure:

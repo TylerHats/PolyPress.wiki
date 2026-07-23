@@ -24,11 +24,20 @@ To import subscribers from a CSV file:
 
 ---
 
+## 📑 2-Stage Multi-Selection & Bulk Actions
+
+Manage contacts and campaign records in bulk:
+*   **2-Stage Selection Box**: Clicking table header checkboxes once selects all items in the current page view; checking again selects all records matching current filters across all pages.
+*   **Mass Action Toolbar**: Perform bulk status changes (Active, Unsubscribed, Pending, Bounced, Complained), assign/remove tags, cancel active dispatches, or purge records.
+
+---
+
 ## 🧹 List Hygiene Resolver
 
 Ensure database quality and protect your domain reputation using the built-in **Clean List** utility:
-*   PolyPress performs concurrent DNS lookup queries to verify if each contact's email domain contains active `MX` or `A` records.
-*   Upon completion, the dashboard displays invalid domains and allows administrators to batch unsubscribe invalid contacts.
+*   **Active Status Filter**: Prechecks filter strictly for `Active` status contacts, ensuring historical `Bounced`, `Unsubscribed`, or `Complained` suppression records are preserved.
+*   **MX / A DNS Verification**: PolyPress performs concurrent DNS lookup queries to verify if each contact's email domain contains active `MX` or `A` records.
+*   **Batch Unsubscribe**: Dashboard displays invalid domains and allows administrators to batch unsubscribe invalid contacts.
 
 ---
 
