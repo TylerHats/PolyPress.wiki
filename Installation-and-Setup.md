@@ -43,7 +43,7 @@ uvicorn main:app --host 0.0.0.0 --port 8000 --proxy-headers --forwarded-allow-ip
 docker compose up -d
 ```
 
-The container image runs as the unprivileged `polypress` user (`UID 1000`) and defaults to `FORWARDED_ALLOW_IPS="127.0.0.1,::1"`. Ensure bind-mounted host directories are writable by UID `1000`:
+The container image defaults to `FORWARDED_ALLOW_IPS="127.0.0.1,::1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16"` so reverse proxies on Docker bridge or LAN subnets forward client IPs and HTTPS scheme cleanly. At startup, the container entrypoint automatically migrates ownership on `/app/data`, `/app/backups`, `/app/certs`, and `/app/branding` from older root-owned upgrades and drops privileges via `su-exec` to the unprivileged `polypress` user (`UID 1000`). If explicitly running with `--user 1000:1000`, pre-create host bind mounts owned by UID `1000`:
 ```bash
 mkdir -p data backups certs branding && chown -R 1000:1000 data backups certs branding
 ```
@@ -51,7 +51,7 @@ mkdir -p data backups certs branding && chown -R 1000:1000 data backups certs br
 ### 3. Important Environment Variables
 *   `POLYPRESS_MASTER_KEY` — Master encryption key (or comma-separated keys for rotation) used to encrypt stored secrets at rest. Defaults to an auto-generated `0o600` `.polypress_master.key` file next to the database.
 *   `JWT_SECRET_KEY` — Secret key for session JWTs, HMAC URL signatures, and VERP bounce tokens. Defaults to `.polypress_secret`.
-*   `FORWARDED_ALLOW_IPS` — Comma-separated trusted reverse proxy IPs/CIDRs (defaults to `127.0.0.1,::1`; set your Docker bridge proxy IP/subnet if terminating TLS in another container).
+*   `FORWARDED_ALLOW_IPS` — Comma-separated trusted reverse proxy IPs/CIDRs (defaults in Docker to `127.0.0.1,::1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16`).
 *   `CORS_ALLOW_ORIGINS` — Comma-separated allowed origins when cross-origin browser requests are required.
 *   `POLYPRESS_ALLOW_LOCAL_MAIL=true` — Permit loopback SMTP/IMAP relay hosts (`127.0.0.1` / `::1`).
 *   `POLYPRESS_ALLOW_PRIVATE_WEBHOOKS=true` — Permit RFC 1918 / loopback targets for outbound webhooks and external backup URLs.
