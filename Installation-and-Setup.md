@@ -1,63 +1,66 @@
 # Installation & Setup
 
-Before running PolyPress, ensure your server meets the minimal hardware and networking prerequisites.
+Before running PolyPress, verify your server meets the minimal hardware, networking, and reverse-proxy requirements.
 
 ---
 
 ## 📋 System Requirements
 
 ### 1. Hardware
-PolyPress is lightweight, using zero-configuration SQLite storage:
+PolyPress uses lightweight SQLite storage (`polypress.db` and `polypress_history.db`):
 *   **Processor**: 1 CPU core.
 *   **Memory (RAM)**: 512 MB minimum (1 GB recommended).
-*   **Disk Space**: Less than 100 MB for base files, plus storage for subscriber lists.
+*   **Disk Space**: Less than 100 MB for base application files, plus storage for subscriber lists and backups.
 
 ### 2. Networking & Ports
-*   **Dashboard Console (Port 8000)**: Interface binding port.
-*   **Let's Encrypt SSL (Port 80)**: Publicly reachable if using the built-in Let's Encrypt GUI Acme challenge.
-*   **Outbound MTA (Port 25)**: Egress port 25 must be unblocked by your hosting provider if you plan to use **Direct Send Mode** (internal MTA). If port 25 is blocked, configure an external SMTP Relay (like SendGrid, Resend, or SES) on port 587 or 465.
+*   **Dashboard Console (Port 8000)**: FastAPI / Uvicorn listening port.
+*   **Let's Encrypt SSL (Port 80)**: Publicly reachable only if using the built-in ACME certificate generator instead of an external reverse proxy.
+*   **Outbound MTA (Port 25)**: Required only for **Direct Send Mode**. If port 25 is blocked by your provider, use an external SMTP relay on port 587 or 465.
 
 ---
 
 ## 🛠️ Deploying PolyPress
 
 ### 1. Automated Installation (Debian/Ubuntu)
-Run the bootstrap installer script to check for dependencies, build a Python virtual environment, and install package dependencies:
+Run the bootstrap installer to create a virtual environment, install dependencies, and optionally register a `polypress.service` systemd unit:
 
 ```bash
 ./install.sh
 ```
 
-To run the Uvicorn web server manually:
+To run Uvicorn manually behind a local reverse proxy (only trusting loopback proxy headers by default):
 ```bash
 source venv/bin/activate
 cd backend
-uvicorn main:app --host 0.0.0.0 --port 8000
+uvicorn main:app --host 0.0.0.0 --port 8000 --proxy-headers --forwarded-allow-ips=127.0.0.1,::1
 ```
 
-### 2. Docker & Docker Compose (Recommended)
-Launch the services in a clean container environment:
+> [!IMPORTANT]
+> Never set `--forwarded-allow-ips=*` when PolyPress is directly reachable without a strict firewall, as untrusted clients can spoof `X-Forwarded-For` / `X-Forwarded-Proto`.
 
+### 2. Docker & Docker Compose (Recommended)
 ```bash
 docker compose up -d
 ```
 
-### 3. Deploying via Portainer Stacks
-1. Navigate to **Stacks** -> **Add stack**.
-2. Paste the contents of your `docker-compose.yml` into the editor.
-3. Click **Deploy the stack**.
+The container image runs as the unprivileged `polypress` user (`UID 1000`) and defaults to `FORWARDED_ALLOW_IPS="127.0.0.1,::1"`. Ensure bind-mounted host directories are writable by UID `1000`:
+```bash
+mkdir -p data backups certs branding && chown -R 1000:1000 data backups certs branding
+```
 
-> [!WARNING]
-> **Portainer Relative Bind Mounts**: Relative paths (like `./data` or `./backups`) in Portainer resolve relative to Portainer's internal compose directory.
-> It is highly recommended to change relative paths in your stack config to absolute paths (e.g. `/home/ubuntu/polypress/data:/app/data`) to make your assets and databases easily accessible on your host machine.
+### 3. Important Environment Variables
+*   `POLYPRESS_MASTER_KEY` — Master encryption key (or comma-separated keys for rotation) used to encrypt stored secrets at rest. Defaults to an auto-generated `0o600` `.polypress_master.key` file next to the database.
+*   `JWT_SECRET_KEY` — Secret key for session JWTs, HMAC URL signatures, and VERP bounce tokens. Defaults to `.polypress_secret`.
+*   `FORWARDED_ALLOW_IPS` — Comma-separated trusted reverse proxy IPs/CIDRs (defaults to `127.0.0.1,::1`; set your Docker bridge proxy IP/subnet if terminating TLS in another container).
+*   `CORS_ALLOW_ORIGINS` — Comma-separated allowed origins when cross-origin browser requests are required.
+*   `POLYPRESS_ALLOW_LOCAL_MAIL=true` — Permit loopback SMTP/IMAP relay hosts (`127.0.0.1` / `::1`).
+*   `POLYPRESS_ALLOW_PRIVATE_WEBHOOKS=true` — Permit RFC 1918 / loopback targets for outbound webhooks and external backup URLs.
+*   `POLYPRESS_ALLOW_PRIVATE_MX=true` — Permit private/loopback MX targets in Direct Send mode (off by default).
 
 ---
 
 ## 🧙 First-Open Onboarding Setup Wizard
-When you open http://localhost:8000 in your browser for the first time, PolyPress will guide you through an interactive setup wizard:
-1.  **Branding Name**: Set the custom name of your PolyPress installation.
-2.  **Super Admin Credentials**: Set the email and password for your global host administrator account.
-3.  **Email Transports**: Set up direct MTA sending with DKIM or configure an SMTP relay.
-4.  **Bounce Mailbox**: Configure IMAP connection details to automatically fetch and process return-path emails.
-
-Once complete, your credentials are saved, database schemas are initialized, and you are automatically redirected to the dashboard.
+Open `http://localhost:8000` in your browser to complete initial onboarding:
+1.  **Branding Name & Primary Tenant**: Configure your app name and workspace.
+2.  **Super Admin Credentials**: Create the initial local super-admin account.
+3.  **Email Transports & Bounce Mailbox**: Configure Direct Send + DKIM or an external SMTP relay, and optional IMAP bounce scanning.

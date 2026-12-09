@@ -6,14 +6,14 @@
 
 ## 📖 Table of Contents
 
-*   [**Installation & Setup**](Installation-and-Setup) — Run bootstrap installer, deploy via Docker/Portainer, first-run wizard.
-*   [**Architecture & Security**](Architecture-and-Security) — Multitenancy, global OIDC configurations, data storage, backups API.
-*   *   [**Outbound Transports & MTA**](Outbound-Transports-and-MTA) — Direct MTA (Direct Send), global fallback SMTP relay, and per-tenant thread limits.
-*   [**Bounce & Complaint Handling**](Bounce-and-Complaint-Handling) — Automatic IMAP mailbox processing and incoming webhooks configuration.
-*   [**Contacts Import & Preference Center**](Contacts-Import-and-Preference-Center) — Custom schemas, multi-delimiter CSV imports, and preference center forms.
-*   [**Visual Email Designer**](Visual-Email-Designer) — Building responsive templates, nested conditional display blocks, and A/B/C/D split testing.
-*   [**Marketing Automations**](Marketing-Automations) — Visual automation flow builder with delay intervals and logical branches.
-*   [**Developer REST API & Webhooks**](Developer-REST-API-and-Webhooks) — Syncing subscribers, direct sending, and webhook signature verification.
+*   [**Installation & Setup**](Installation-and-Setup) — Run bootstrap installer, deploy via Docker/Portainer, environment variables, first-run wizard.
+*   [**Architecture & Security**](Architecture-and-Security) — Multitenancy, OIDC, encryption at rest, HttpOnly cookies, SSRF/XSS protections, backups API.
+*   [**Outbound Transports & MTA**](Outbound-Transports-and-MTA) — Direct MTA (Direct Send), global fallback SMTP relay, connection pooling, and per-tenant thread limits.
+*   [**Bounce & Complaint Handling**](Bounce-and-Complaint-Handling) — VERP-signed IMAP bounce scanning, incoming webhooks, and tenant-wide global suppression list.
+*   [**Contacts Import & Preference Center**](Contacts-Import-and-Preference-Center) — Custom schemas, multi-delimiter CSV imports, suppression checks, and preference center forms.
+*   [**Visual Email Designer**](Visual-Email-Designer) — Responsive block templates, conditional display blocks, A/B/C/D split testing, and pre-flight deliverability linter.
+*   [**Marketing Automations**](Marketing-Automations) — Visual automation flow builder with delay intervals and conditional branches.
+*   [**Developer REST API & Webhooks**](Developer-REST-API-and-Webhooks) — Syncing subscribers, direct sending, durable webhook retries, and replay-resistant HMAC signatures.
 
 ---
 

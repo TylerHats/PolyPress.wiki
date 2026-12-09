@@ -1,40 +1,42 @@
 # Bounce & Complaint Handling
 
-PolyPress processes hard bounces, automated complaints, and spam reports through two primary inbound channels: IMAP polling or incoming HTTP webhooks.
+PolyPress processes hard bounces, spam complaints, and suppression rules through HMAC-verified IMAP polling, incoming provider webhooks, SMTP delivery diagnostics, and a tenant-wide Global Suppression List.
 
 ---
 
-## 📥 IMAP Mailbox Scanners
+## 📥 IMAP Mailbox Scanners (HMAC-Signed VERP)
 
-If you deliver emails directly or through an SMTP service that routes bounce notifications back to a custom Return-Path mailbox, you can configure PolyPress to poll that mailbox:
-1.  Navigate to **Sending Settings** -> **IMAP Bounce Box**.
-2.  Provide the IMAP host, port, username, password, and security preferences.
-3.  The background worker periodically opens a connection, downloads incoming messages, and parses them:
-    *   **Delivery Status Notifications (DSNs)**: Identifies standard bounce templates (RFC 3464) and flags the recipient as `bounced`.
-    *   **Feedback Loops (ARF)**: Parses Abuse Reporting Format (ARF) complaints (RFC 5965) and flags the recipient as `complained`.
-4.  Processed messages can be configured to be automatically deleted from the mailbox to keep it clean.
+If you deliver emails directly or via an SMTP service that routes DSN bounces back to a bounce mailbox:
+1.  Navigate to **Mailing Configurations** -> **Bounce Handling Settings**.
+2.  Configure the **Bounce/Reply Envelope Email Address**, IMAP host/port/credentials, and optionally enable **HMAC-Signed VERP Return-Path** (enabled by default).
+3.  Outbound messages embed an HMAC-SHA256 signature in both the VERP `Return-Path` (`local+pp-<tenant>-<camp>-<sub>-<qitem>-<hmac>@domain`) and the `X-PolyPress-Bounce-Sig` header.
+4.  When the background bounce worker polls `INBOX`, it **only accepts** DSNs and ARF spam reports whose VERP address or `X-PolyPress-Bounce-Sig` passes constant-time HMAC verification for that tenant—preventing forged bounce emails from suppressing legitimate subscribers.
+    *   **Delivery Status Notifications (DSNs)**: Flags the subscriber as `bounced` and adds them to the suppression list (`hard_bounce`).
+    *   **Feedback Loops (ARF)**: Flags the subscriber as `spam`, adds them to the suppression list (`complaint`), and emits `subscriber.complaint`.
+
+---
+
+## 🚫 Tenant-Wide Global Suppression List
+
+Bounced, complained, unsubscribed, and manually blocked emails are recorded in a tenant-wide **Global Suppression List** (`suppressions` table):
+*   Suppressing an address propagates across **every list** in that workspace so a contact who bounced or complained on List A will not be re-mailed via List B.
+*   Campaign launches, target previews, automations, CSV imports, embedded signup forms, and Developer API sends automatically honor the suppression list.
+*   Manage, search, add, or manually remove suppressed addresses under **Mailing Configurations -> Global Suppression List**.
 
 ---
 
 ## ⚡ Incoming Webhooks (External SMTP Relays)
 
-If you use third-party SMTP relays, you can configure them to route bounce and complaint events directly to PolyPress via HTTP POST webhooks.
-
-### Configuration Steps
-1.  Go to **Sending Settings** -> **Bounce Webhooks**.
-2.  Select your SMTP provider (SendGrid, Mailgun, Postmark, or Amazon SES) to generate a copyable webhook URL.
-3.  Paste the webhook URL into your provider's event dashboard:
-    *   **SendGrid**: Enable `Bounced` and `Spam Reports` event webhooks.
-    *   **Mailgun**: Set up webhooks for `Permanent Failure` (bounce) and `Spam Complaint` events.
-    *   **Postmark**: Enable `Bounce` and `Spam Complaint` webhooks.
-    *   **Amazon SES**: Map bounce and complaint notifications to an SNS HTTP endpoint pointing to PolyPress.
+When using an external SMTP relay, configure your provider to POST bounce and complaint events directly to PolyPress:
 
 ```
-+-------------------+      POST Event Webhook      +--------------------+
-| SMTP Provider     | ---------------------------> | PolyPress Instance |
-| (SendGrid/Mailgun)|                              |                    |
-+-------------------+                              +--------------------+
+POST /api/embed/bounces/webhook/{provider}/{tenant_id}?token={bounce_webhook_token}
 ```
 
-### Security Tokens
-Webhook endpoints include a secure token parameter. If you suspect a token has been compromised, you can rotate the secret directly in the UI to secure the endpoint.
+Supported providers under **Mailing Configurations -> Bounce Handling Settings**:
+*   **SendGrid**: Enable `Bounced` and `Spam Reports` Event Webhooks.
+*   **Mailgun**: Configure webhooks for `Permanent Failure` and `Spam Complaint`.
+*   **Postmark**: Enable `Bounce` and `Spam Complaint` webhooks.
+*   **Amazon SES**: Point SES Feedback Notifications to an HTTPS SNS topic subscription using the generated PolyPress webhook URL.
+
+If a webhook token is exposed, click the rotate icon in **Bounce Handling Settings** to generate a new secret token immediately.

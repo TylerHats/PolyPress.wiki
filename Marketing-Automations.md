@@ -1,58 +1,23 @@
 # Marketing Automations
 
-Automate subscriber journeys, sequence campaigns, and create behavioral rules using the visual flow builder.
-
----
-
-## 🏗️ Visual Flow Builder Canvas
-
-Design multi-step email sequences visually by linking nodes on the automations canvas.
-
-```
-                  +-------------------------+
-                  | Trigger: Join List      |
-                  +-------------------------+
-                               |
-                               v
-                  +-------------------------+
-                  | Delay: Wait 2 Days      |
-                  +-------------------------+
-                               |
-                               v
-                  +-------------------------+
-                  | Action: Send Welcome    |
-                  +-------------------------+
-                               |
-             +-----------------+-----------------+
-             |                                   |
-             v (If VIP)                          v (Else)
-  +--------------------+               +--------------------+
-  | Send VIP Discount  |               | Send Promo Intro   |
-  +--------------------+               +--------------------+
-```
+Automate multi-step subscriber journeys using the visual flow builder with list-join triggers, wait delays, conditional branches, and tenant-isolated email actions.
 
 ---
 
 ## 🚦 Automation Node Types
 
-### 1. Trigger Node
-The entry point for subscriber journeys.
-*   **List Join**: Triggers when a subscriber is added to a specific list. Select "Any Mailing List" to capture all new subscriptions.
+### 1. Trigger Node (`trigger`)
+*   **List Join**: Triggers when an active subscriber joins one or more configured mailing lists (`list_ids`), or **Any Mailing List** (`any_list: true`).
+*   Triggered automatically on list signup forms, double opt-in confirmation, CSV imports, manual contact additions, and Developer API subscriber additions.
 
-### 2. Action Node
-Perform actions automatically:
-*   **Send Email**: Select a campaign template to compile and send to the subscriber.
+### 2. Action Node (`action_send_email`)
+*   Select a campaign template within the same tenant workspace to enqueue for the subscriber.
+*   Enforces tenant ownership validation at save time and worker execution time, and skips subscribers on the tenant's **Global Suppression List**.
+*   Enqueues items lazily (`body_html` personalized in the sending worker at dispatch time).
 
-### 3. Delay Node
-Pause journeys for a set period:
-*   Configure wait intervals in minutes, hours, or days before moving to the next node.
+### 3. Delay Node (`delay`)
+*   Pause the subscriber's journey for a configured number of `minutes`, `hours`, or `days` before advancing.
 
-### 4. Filter Node
-Check contact properties:
-*   Check if custom fields, tags, or locations match specific values.
-
-### 5. IF/ELSE Branch Node
-Split journeys into parallel paths:
-*   **True Route**: Directs subscribers down the IF TRUE pathway if they match your filter rules.
-*   **False Route**: Directs subscribers down the IF FALSE ELSE pathway if they do not match.
-*   **Rejoin**: Branches can merge back into a single main sequence later in the flow.
+### 4. Condition / IF-ELSE Branch Node (`condition`)
+*   Evaluates subscriber properties (`email`, `name`, `status`, `tags`, `location`, `last_open_days`, `opens_count`, or custom fields) with `AND`/`OR` logic.
+*   Routes contacts into `true_nodes` or `false_nodes` and optionally rejoins the parent sequence via `true_continue` / `false_continue`.
