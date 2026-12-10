@@ -56,6 +56,10 @@ mkdir -p data backups certs branding && chown -R 1000:1000 data backups certs br
 *   `POLYPRESS_ALLOW_LOCAL_MAIL=true` — Permit loopback SMTP/IMAP relay hosts (`127.0.0.1` / `::1`).
 *   `POLYPRESS_ALLOW_PRIVATE_WEBHOOKS=true` — Permit RFC 1918 / loopback targets for outbound webhooks and external backup URLs.
 *   `POLYPRESS_ALLOW_PRIVATE_MX=true` — Permit private/loopback MX targets in Direct Send mode (off by default).
+*   `DATABASE_URL` — SQLAlchemy URL of the main database (default `sqlite:///<backend dir>/polypress.db`; `sqlite:////app/data/polypress.db` in the bundled `docker-compose.yml`).
+*   `HISTORY_DATABASE_URL` — SQLAlchemy URL of the separate analytics history database (`historical_metrics`). Defaults to `polypress_history.db` next to the main SQLite database. Backups include this file and restores write it back to the path this variable resolves to, so keep it on a persistent volume and set it identically on restore targets.
+*   `POLYPRESS_MAX_BACKUP_MB` — Maximum size in MB of a backup `.zip` accepted by the restore upload endpoint (default `512`). Larger uploads are rejected with HTTP 413.
+*   `POLYPRESS_OIDC_REQUIRE_EMAIL_VERIFIED` — **Security-relevant.** `true`/`1`/`yes` rejects OIDC logins unless the provider's userinfo contains `email_verified: true`; `false`/`0`/`no` disables the check; unset defers to the **Require Verified Email Claim** toggle in Global Host Settings (off by default). The variable always overrides the toggle. PolyPress maps OIDC logins to users **by email address**, so without enforcement an unverified/self-asserted email at your identity provider can be used to sign in as an existing user or to bypass the allowed-domain list. Recommended `true` unless your provider is a closed, admin-managed directory. See [Architecture & Security](Architecture-and-Security#multitenancy--global-oidc-single-sign-on-sso).
 
 ---
 

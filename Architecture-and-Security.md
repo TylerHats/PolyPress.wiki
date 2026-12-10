@@ -52,6 +52,8 @@ You can delegate authentication to any OpenID Connect (OIDC) provider (such as A
 2.  Enable OIDC login and configure provider credentials (Issuer URI, Client ID, Client Secret, and Redirect URL).
 3.  Define custom claim mappings for roles and tenant workspaces, allowed email domains, and optional `email_verified` claim enforcement.
 
+> **Security note — email is the identity key.** OIDC logins are matched to PolyPress users by (case-insensitive) email address, and unknown emails can auto-provision a user/tenant from their domain. If your identity provider allows self-registration or lets users change their email without verification, turn on **Require Verified Email Claim** in Global Host Settings or set `POLYPRESS_OIDC_REQUIRE_EMAIL_VERIFIED=true` (the environment variable overrides the toggle). When enforced, your provider's **userinfo** response must include `email_verified: true`; a missing claim counts as unverified and the login is refused (`error=email_not_verified`). The setting is **off by default**. Combine it with the allowed-domains list for defence in depth.
+
 ---
 
 ## 💾 Backups, Security, and API Tokens
