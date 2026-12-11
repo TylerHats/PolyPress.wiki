@@ -25,6 +25,14 @@ Show or hide blocks per recipient using `{% if ... %} ... {% endif %}` rules:
     *   `location contains 'Canada'`
 3.  Choose the nested inner block (Paragraph, Heading, Button, Image, Divider, or Spacer) and customize its properties.
 
+### Hand-Written Conditionals in Custom HTML
+
+You can also type `{% if CONDITION %} ... {% endif %}` directly into custom HTML. Supported conditions are `tag contains '...'`, `tag not contains '...'`, `field == '...'`, `field != '...'` (for `email`, `name` or any custom field), `location contains '...'`, and a bare field name (true when the field is not empty).
+
+*   **Nesting works to any depth** (since v1.11.3). Each `{% endif %}` closes the nearest open `{% if %}`, and when a condition is false everything inside it, including inner blocks, is removed. Before v1.11.3 nested blocks were mis-paired, so upgrade before relying on them.
+*   There are no `{% else %}` or `{% elif %}` tags. For an either/or, use two blocks with opposite conditions (for example `tag contains 'VIP'` and `tag not contains 'VIP'`).
+*   Unbalanced tags (an `{% if %}` without `{% endif %}`, or the reverse) are stripped from the sent email and the surrounding content stays visible. The Pre-Flight Check flags them before you send.
+
 ---
 
 ## 🔍 Pre-Flight Deliverability Linter
