@@ -8,6 +8,7 @@ PolyPress supports hybrid outbound sending strategies, combining local MTA direc
 
 In **Direct Send Mode**, PolyPress resolves recipient domain `MX` records (falling back to `A` records), connects on outbound port 25 (with `STARTTLS` when advertised), and delivers messages without an external relay.
 
+*   **Opportunistic TLS (Standard Port 25 MTA)**: Enabled per tenant by default (`direct_send_opportunistic_tls = true`), matching standard server-to-server MTA behavior (such as Postfix `smtp_tls_security_level = may`) so port 25 sessions stay encrypted via `STARTTLS` without bouncing when legacy ISP/shared MX hosts present mismatched or self-signed certificates. Disable **Opportunistic TLS** in **Mailing Configurations -> SMTP / Outbound Settings** to require strict CA and hostname verification for that workspace. (External SMTP relays on ports 465/587 always enforce strict certificate verification.)
 *   **MX SSRF Protection**: Every resolved MX IP address is checked before connecting—loopback, RFC 1918 private networks, link-local/IMDS (`169.254.0.0/16`), CGNAT, and reserved addresses are blocked (unless `POLYPRESS_ALLOW_PRIVATE_MX=true` is explicitly set).
 *   **Bounce Correlation**: Outbound messages include HMAC-signed `X-PolyPress-Bounce-Sig` headers and, when **Bounce Email** and **HMAC-Signed VERP Return-Path** are enabled, an HMAC-tagged `Return-Path` (`local+pp-<tenant>-<camp>-<sub>-<qitem>-<hmac>@domain`).
 
