@@ -36,7 +36,8 @@ If outbound port 25 is blocked by your hosting provider, configure an external S
 ## 🛡️ Global SMTP Relay Fallback
 
 Super Admins can define a host-wide fallback SMTP relay in **Global Host Settings -> Global SMTP Relay Fallback**:
-*   If a tenant does not have its own SMTP host configured (and Direct Send is off), outbound queue and transactional emails fall back to this global relay.
+*   If a tenant does not have its own SMTP host configured (and Direct Send is off), outbound queue emails, transactional emails (Double Opt-In confirmations, password resets), and `POST /api/developer/v1/send` fall back to this global relay.
+*   When Direct Send is enabled for a tenant without a tenant-level `smtp_host`, calling `POST /api/developer/v1/send` with `"smtp_fallback": true` also routes through the global SMTP relay if direct MTA delivery fails.
 
 ---
 
@@ -54,3 +55,4 @@ Outbox queue dispatching is managed by a background worker that offloads databas
 Manage pending and deferred dispatches via the **Outbound Email Queue** card in **Mailing Configurations**:
 *   **Flush Queue**: Resets `next_attempt` to now for all pending and deferred queue items so they are picked up immediately.
 *   **Purge Queue**: Clears `pending`, `sending`, and `deferred` queue items for the workspace. Optionally checks **Progress subscriber status along deferred/failed pathway** (`Active` -> `Deferred`, `Deferred` -> `Failed`). Historical `sent` and `failed` counts on campaigns are preserved.
+*   **Retry All Failed** (`POST /api/tenants/my/retry-failed-logs`): Requeues retryable failed queue items in the **Recent MTA / SMTP Failures Log** back to `pending` for immediate dispatch (resetting retry/error metadata and reopening `completed`/`sent` campaigns to `sending`), while automatically skipping globally suppressed, inactive, or cancelled-campaign recipients.

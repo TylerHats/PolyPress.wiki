@@ -19,7 +19,7 @@ Tenant administrators can create and revoke API keys inside **Mailing Configurat
 ## 🛰️ REST API Endpoints
 
 ### 1. Add / Update Subscriber
-Add or update a contact in a tenant mailing list. Globally suppressed contacts with `hard_bounce` or `complaint` retain their suppressed status (`bounced` / `spam`) and are not reactivated.
+Add or update a contact in a tenant mailing list. Globally suppressed contacts (`hard_bounce`, `complaint`, `unsubscribe`, or `manual`) retain their suppressed status (`bounced` / `spam` / `unsubscribed`) and are not reactivated.
 
 *   **Endpoint**: `POST /api/developer/v1/subscribers`
 *   **Headers**:
@@ -48,7 +48,7 @@ Add or update a contact in a tenant mailing list. Globally suppressed contacts w
     ```
 
 ### 2. Transactional Direct Send Email
-Send a transactional email immediately, bypassing the campaign outbox queue. Requests to addresses on the tenant's global suppression list are rejected with `400 Bad Request`.
+Send a transactional email immediately, bypassing the campaign outbox queue. Requests to addresses on the tenant's global suppression list are rejected with `400 Bad Request`. When the tenant's `smtp_host` is unset, SMTP delivery (when Direct Send is off, or when Direct Send fails with `"smtp_fallback": true`) automatically falls back to the configured **Global SMTP Relay Fallback**.
 
 *   **Endpoint**: `POST /api/developer/v1/send`
 *   **Headers**:

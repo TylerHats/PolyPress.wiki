@@ -6,11 +6,12 @@ Before running PolyPress, verify your server meets the minimal hardware, network
 
 ## 📋 System Requirements
 
-### 1. Hardware
+### 1. Hardware & Software
 PolyPress uses lightweight SQLite storage (`polypress.db` and `polypress_history.db`):
 *   **Processor**: 1 CPU core.
 *   **Memory (RAM)**: 512 MB minimum (1 GB recommended).
 *   **Disk Space**: Less than 100 MB for base application files, plus storage for subscriber lists and backups.
+*   **Python (Bare-Metal Installs)**: Version **3.11 or higher** (the pinned FastAPI, Uvicorn, and SQLAlchemy dependencies require Python 3.11+; the official Docker image ships Python 3.14).
 
 ### 2. Networking & Ports
 *   **Dashboard Console (Port 8000)**: FastAPI / Uvicorn listening port.
@@ -42,6 +43,11 @@ uvicorn main:app --host 0.0.0.0 --port 8000 --proxy-headers --forwarded-allow-ip
 ```bash
 docker compose up -d
 ```
+
+Official multi-arch images (`linux/amd64` and `linux/arm64`) are published to both **Docker Hub** (`tylerhats/polypress`) and **GitHub Container Registry** (`ghcr.io/tylerhats/polypress`) with identical tags:
+*   `:vX.Y.Z` — exact release (pre-releases only receive their exact version tag)
+*   `:vX.Y` and `:vX` — track the latest patch / minor release
+*   `:latest` — latest stable release
 
 The container image defaults to `FORWARDED_ALLOW_IPS="127.0.0.1,::1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16"` so reverse proxies on Docker bridge or LAN subnets forward client IPs and HTTPS scheme cleanly. At startup, the container entrypoint automatically migrates ownership on `/app/data`, `/app/backups`, `/app/certs`, and `/app/branding` from older root-owned upgrades and drops privileges via `su-exec` to the unprivileged `polypress` user (`UID 1000`). If explicitly running with `--user 1000:1000`, pre-create host bind mounts owned by UID `1000`:
 ```bash
